@@ -1,0 +1,4 @@
+reports/
+rollback-*.json
+test-results.xml
+.vscode/

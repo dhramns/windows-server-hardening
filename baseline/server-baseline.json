@@ -1,0 +1,165 @@
+{
+  "name": "Windows Server member server baseline",
+  "version": "1.0.0",
+  "appliesTo": ["Windows Server 2022", "Windows Server 2025"],
+  "checks": [
+    {
+      "id": "WS-SMB-001", "title": "SMBv1 server protocol disabled", "category": "Network", "severity": "High",
+      "type": "registry", "path": "HKLM:\\SYSTEM\\CurrentControlSet\\Services\\LanmanServer\\Parameters", "name": "SMB1",
+      "expected": 0, "operator": "eq", "valueType": "DWord",
+      "rationale": "SMBv1 has no encryption or pre-auth integrity and was the vector for WannaCry/NotPetya."
+    },
+    {
+      "id": "WS-SMB-002", "title": "SMB server signing required", "category": "Network", "severity": "High",
+      "type": "registry", "path": "HKLM:\\SYSTEM\\CurrentControlSet\\Services\\LanmanServer\\Parameters", "name": "RequireSecuritySignature",
+      "expected": 1, "operator": "eq", "valueType": "DWord",
+      "rationale": "Prevents SMB relay and man-in-the-middle tampering."
+    },
+    {
+      "id": "WS-SMB-003", "title": "SMB client signing required", "category": "Network", "severity": "Medium",
+      "type": "registry", "path": "HKLM:\\SYSTEM\\CurrentControlSet\\Services\\LanmanWorkstation\\Parameters", "name": "RequireSecuritySignature",
+      "expected": 1, "operator": "eq", "valueType": "DWord",
+      "rationale": "Outbound SMB sessions cannot be silently downgraded or relayed."
+    },
+    {
+      "id": "WS-LSA-001", "title": "Do not store LAN Manager hashes", "category": "Credentials", "severity": "High",
+      "type": "registry", "path": "HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Lsa", "name": "NoLMHash",
+      "expected": 1, "operator": "eq", "valueType": "DWord",
+      "rationale": "LM hashes are trivially cracked."
+    },
+    {
+      "id": "WS-LSA-002", "title": "NTLMv2 only, refuse LM and NTLMv1", "category": "Credentials", "severity": "High",
+      "type": "registry", "path": "HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Lsa", "name": "LmCompatibilityLevel",
+      "expected": 5, "operator": "eq", "valueType": "DWord",
+      "rationale": "NTLMv1 responses can be cracked or relayed easily."
+    },
+    {
+      "id": "WS-LSA-003", "title": "Restrict anonymous enumeration of shares", "category": "Credentials", "severity": "Medium",
+      "type": "registry", "path": "HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Lsa", "name": "RestrictAnonymous",
+      "expected": 1, "operator": "eq", "valueType": "DWord",
+      "rationale": "Stops unauthenticated reconnaissance."
+    },
+    {
+      "id": "WS-LSA-004", "title": "Restrict anonymous enumeration of SAM accounts", "category": "Credentials", "severity": "Medium",
+      "type": "registry", "path": "HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Lsa", "name": "RestrictAnonymousSAM",
+      "expected": 1, "operator": "eq", "valueType": "DWord",
+      "rationale": "Stops unauthenticated user enumeration."
+    },
+    {
+      "id": "WS-LSA-005", "title": "LSA runs as a protected process", "category": "Credentials", "severity": "High",
+      "type": "registry", "path": "HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Lsa", "name": "RunAsPPL",
+      "expected": 1, "operator": "ge", "valueType": "DWord",
+      "rationale": "Blocks credential dumping tools from reading LSASS memory."
+    },
+    {
+      "id": "WS-CRED-001", "title": "WDigest plaintext credential caching disabled", "category": "Credentials", "severity": "High",
+      "type": "registry", "path": "HKLM:\\SYSTEM\\CurrentControlSet\\Control\\SecurityProviders\\WDigest", "name": "UseLogonCredential",
+      "expected": 0, "operator": "eq", "valueType": "DWord",
+      "rationale": "When enabled, LSASS keeps plaintext passwords in memory."
+    },
+    {
+      "id": "WS-TLS-001", "title": "SSL 3.0 server disabled", "category": "Cryptography", "severity": "High",
+      "type": "registry", "path": "HKLM:\\SYSTEM\\CurrentControlSet\\Control\\SecurityProviders\\SCHANNEL\\Protocols\\SSL 3.0\\Server", "name": "Enabled",
+      "expected": 0, "operator": "eq", "valueType": "DWord",
+      "rationale": "Vulnerable to POODLE."
+    },
+    {
+      "id": "WS-TLS-002", "title": "TLS 1.0 server disabled", "category": "Cryptography", "severity": "Medium",
+      "type": "registry", "path": "HKLM:\\SYSTEM\\CurrentControlSet\\Control\\SecurityProviders\\SCHANNEL\\Protocols\\TLS 1.0\\Server", "name": "Enabled",
+      "expected": 0, "operator": "eq", "valueType": "DWord",
+      "rationale": "Deprecated (RFC 8996); weak ciphers and no modern AEAD suites."
+    },
+    {
+      "id": "WS-TLS-003", "title": "TLS 1.1 server disabled", "category": "Cryptography", "severity": "Medium",
+      "type": "registry", "path": "HKLM:\\SYSTEM\\CurrentControlSet\\Control\\SecurityProviders\\SCHANNEL\\Protocols\\TLS 1.1\\Server", "name": "Enabled",
+      "expected": 0, "operator": "eq", "valueType": "DWord",
+      "rationale": "Deprecated (RFC 8996)."
+    },
+    {
+      "id": "WS-RDP-001", "title": "RDP requires Network Level Authentication", "category": "Remote access", "severity": "High",
+      "type": "registry", "path": "HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Terminal Server\\WinStations\\RDP-Tcp", "name": "UserAuthentication",
+      "expected": 1, "operator": "eq", "valueType": "DWord",
+      "rationale": "Users authenticate before a session is created, reducing pre-auth attack surface (e.g. BlueKeep)."
+    },
+    {
+      "id": "WS-RDP-002", "title": "RDP encryption level High", "category": "Remote access", "severity": "Medium",
+      "type": "registry", "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows NT\\Terminal Services", "name": "MinEncryptionLevel",
+      "expected": 3, "operator": "eq", "valueType": "DWord",
+      "rationale": "Forces 128-bit encryption for RDP traffic."
+    },
+    {
+      "id": "WS-RDP-003", "title": "RDP security layer is TLS", "category": "Remote access", "severity": "Medium",
+      "type": "registry", "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows NT\\Terminal Services", "name": "SecurityLayer",
+      "expected": 2, "operator": "eq", "valueType": "DWord",
+      "rationale": "Server identity is verified with a certificate instead of legacy RDP security."
+    },
+    {
+      "id": "WS-UAC-001", "title": "User Account Control enabled", "category": "Privilege", "severity": "High",
+      "type": "registry", "path": "HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System", "name": "EnableLUA",
+      "expected": 1, "operator": "eq", "valueType": "DWord",
+      "rationale": "Admins run with a filtered token until they elevate."
+    },
+    {
+      "id": "WS-UAC-002", "title": "Admins are prompted on the secure desktop", "category": "Privilege", "severity": "Medium",
+      "type": "registry", "path": "HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System", "name": "ConsentPromptBehaviorAdmin",
+      "expected": [1, 2], "operator": "in", "remediationValue": 2, "valueType": "DWord",
+      "rationale": "0 means silent elevation, which malware can abuse."
+    },
+    {
+      "id": "WS-NET-001", "title": "LLMNR disabled", "category": "Network", "severity": "Medium",
+      "type": "registry", "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows NT\\DNSClient", "name": "EnableMulticast",
+      "expected": 0, "operator": "eq", "valueType": "DWord",
+      "rationale": "LLMNR poisoning (e.g. Responder) is a common way to capture NTLM hashes."
+    },
+    {
+      "id": "WS-NET-002", "title": "IP source routing disabled", "category": "Network", "severity": "Low",
+      "type": "registry", "path": "HKLM:\\SYSTEM\\CurrentControlSet\\Services\\Tcpip\\Parameters", "name": "DisableIPSourceRouting",
+      "expected": 2, "operator": "eq", "valueType": "DWord",
+      "rationale": "Prevents attackers choosing the path packets take."
+    },
+    {
+      "id": "WS-LOG-001", "title": "PowerShell script block logging", "category": "Logging", "severity": "Medium",
+      "type": "registry", "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\PowerShell\\ScriptBlockLogging", "name": "EnableScriptBlockLogging",
+      "expected": 1, "operator": "eq", "valueType": "DWord",
+      "rationale": "Records deobfuscated script content (event 4104) for detection and forensics."
+    },
+    {
+      "id": "WS-LOG-002", "title": "Security event log at least 192 MB", "category": "Logging", "severity": "Low",
+      "type": "registry", "path": "HKLM:\\SOFTWARE\\Policies\\Microsoft\\Windows\\EventLog\\Security", "name": "MaxSize",
+      "expected": 196608, "operator": "ge", "valueType": "DWord",
+      "rationale": "Small logs roll over before incidents are investigated."
+    },
+    {
+      "id": "WS-LOG-003", "title": "Command line included in process creation events", "category": "Logging", "severity": "Medium",
+      "type": "registry", "path": "HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System\\Audit", "name": "ProcessCreationIncludeCmdLine_Enabled",
+      "expected": 1, "operator": "eq", "valueType": "DWord",
+      "rationale": "Event 4688 becomes far more useful when it shows what was actually run."
+    },
+    {
+      "id": "WS-SYS-001", "title": "AutoRun disabled for all drives", "category": "System", "severity": "Low",
+      "type": "registry", "path": "HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\Explorer", "name": "NoDriveTypeAutoRun",
+      "expected": 255, "operator": "eq", "valueType": "DWord",
+      "rationale": "Removable media cannot execute code automatically."
+    },
+    {
+      "id": "WS-SVC-001", "title": "Print Spooler disabled (non-print servers)", "category": "Services", "severity": "High",
+      "type": "service", "name": "Spooler", "expected": "Disabled",
+      "rationale": "Spooler has a long history of remote code execution and privilege escalation (PrintNightmare)."
+    },
+    {
+      "id": "WS-FW-001", "title": "Windows Firewall enabled: Domain profile", "category": "Firewall", "severity": "High",
+      "type": "firewallProfile", "name": "Domain", "expected": "True",
+      "rationale": "Host firewall is the last line of defence for lateral movement."
+    },
+    {
+      "id": "WS-FW-002", "title": "Windows Firewall enabled: Private profile", "category": "Firewall", "severity": "High",
+      "type": "firewallProfile", "name": "Private", "expected": "True",
+      "rationale": "Host firewall is the last line of defence for lateral movement."
+    },
+    {
+      "id": "WS-FW-003", "title": "Windows Firewall enabled: Public profile", "category": "Firewall", "severity": "High",
+      "type": "firewallProfile", "name": "Public", "expected": "True",
+      "rationale": "Host firewall is the last line of defence for lateral movement."
+    }
+  ]
+}
